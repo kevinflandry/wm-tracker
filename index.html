@@ -513,29 +513,37 @@ function syncToCloud() {
     statusEl.style.color = "#d29922";
   }
 
-  const payload = JSON.stringify(localStorage);
+  try {
+    const payload = JSON.stringify(localStorage);
 
-  fetch(GOOGLE_SHEET_URL, {
-    method: "POST",
-    mode: "no-cors",
-    keepalive: true,
-    headers: { "Content-Type": "text/plain" },
-    body: payload
-  })
-  .then(() => {
+    fetch(GOOGLE_SHEET_URL, {
+      method: "POST",
+      mode: "no-cors",
+      keepalive: true,
+      headers: { "Content-Type": "text/plain" },
+      body: payload
+    })
+      .then(() => {
+        if (statusEl) {
+          const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          statusEl.textContent = `☁️ Saved to Cloud (${time})`;
+          statusEl.style.color = "#2ea44f";
+        }
+      })
+      .catch((err) => {
+        if (statusEl) {
+          statusEl.textContent = `⚠️ Err: ${err && err.message ? err.message : "fetch failed"}`;
+          statusEl.style.color = "#cf222e";
+        }
+      });
+  } catch (err) {
     if (statusEl) {
-      const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      statusEl.textContent = `☁️ Saved to Cloud (${time})`;
-      statusEl.style.color = "#2ea44f";
-    }
-  })
-  .catch(() => {
-    if (statusEl) {
-      statusEl.textContent = "⚠️ Offline (Saved locally on phone)";
+      statusEl.textContent = `⚠️ Sync Err: ${err && err.message ? err.message : "error"}`;
       statusEl.style.color = "#cf222e";
     }
-  });
+  }
 }
+
 
 // Automatically trigger a cloud backup whenever localStorage is updated
 const originalSetItem = localStorage.setItem;
