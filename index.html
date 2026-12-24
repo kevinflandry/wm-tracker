@@ -561,26 +561,40 @@ localStorage.removeItem = function(key) {
 
 function restoreFromCloud() {
   if (!confirm("Replace the hours on this device with the latest backup from your Google Sheet?")) return;
-  
+
   const statusEl = document.getElementById("cloud-sync-status");
   if (statusEl) statusEl.textContent = "☁️ Restoring from cloud...";
 
   fetch(GOOGLE_SHEET_URL)
-    .then(response => response.json())
+    .then(response => {
+      if (!response.ok) throw new Error("HTTP " + response.status);
+      return response.json();
+    })
     .then(data => {
-      if (!data || Object.keys(data).length === 0) {
-        alert("No backup data found in the Google Sheet yet.");
+      if (!data || typeof data !== "object" || !data.walmart_local_shifts) {
+        alert("Backup data was missing walmart_local_shifts.");
+        if (statusEl) statusEl.textContent = "⚠️ Restore failed";
         return;
       }
+
+      // Verify the payload parses before clearing existing local data
+      const parsedShifts = JSON.parse(data.walmart_local_shifts);
+      if (!Array.isArray(parsedShifts)) {
+        throw new Error("Invalid shifts format");
+      }
+
       localStorage.clear();
       Object.keys(data).forEach(key => {
         originalSetItem.call(localStorage, key, data[key]);
       });
+
       alert("Backup restored! The page will now reload.");
       location.reload();
     })
-    .catch(() => {
-      alert("Could not reach Google Sheets. Check your internet connection and try again.");
+    .catch(err => {
+      console.error(err);
+      if (statusEl) statusEl.textContent = "⚠️ Restore failed";
+      alert("Could not restore from Google Sheets: " + (err && err.message ? err.message : "unknown error"));
     });
 }
 </script>
