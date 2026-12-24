@@ -279,9 +279,12 @@
       saveAndRefresh();
     }
 
-    function saveAndRefresh() {
-      localStorage.setItem('walmart_local_shifts', JSON.stringify(shifts));
-      updateDashboard();
+function saveAndRefresh() {
+  localStorage.setItem('walmart_local_shifts', JSON.stringify(shifts));
+  updateDashboard();
+  if (typeof syncToCloud === 'function') {
+    setTimeout(syncToCloud, 150);
+  }
     }
 
     function getActiveWindowStart() {
