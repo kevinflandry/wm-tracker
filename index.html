@@ -282,12 +282,7 @@
 function saveAndRefresh() {
   localStorage.setItem('walmart_local_shifts', JSON.stringify(shifts));
   updateDashboard();
-  if (typeof syncToCloud === 'function') {
-    alert("Sync found! Calling now...");
-    setTimeout(syncToCloud, 150);
-  } else {
-    alert("syncToCloud NOT found on this device!");
-  }
+        }
 
     }
 
@@ -526,8 +521,7 @@ function syncToCloud() {
     fetch(GOOGLE_SHEET_URL, {
       method: "POST",
       mode: "no-cors",
-      keepalive: true,
-      headers: { "Content-Type": "text/plain" },
+          headers: { "Content-Type": "text/plain" },
       body: payload
     })
       .then(() => {
