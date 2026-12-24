@@ -283,8 +283,12 @@ function saveAndRefresh() {
   localStorage.setItem('walmart_local_shifts', JSON.stringify(shifts));
   updateDashboard();
   if (typeof syncToCloud === 'function') {
+    alert("Sync found! Calling now...");
     setTimeout(syncToCloud, 150);
+  } else {
+    alert("syncToCloud NOT found on this device!");
   }
+
     }
 
     function getActiveWindowStart() {
