@@ -46,16 +46,10 @@
       box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
     }
 
-    .summary-card {
-      background: var(--navy);
-      color: #fff;
-      border: none;
-    }
-
     h1 {
-      margin: 0 0 2px;
+      margin: 0 0 4px;
       font-size: 1.35rem;
-      color: #fff;
+      color: var(--navy);
     }
 
     h2 {
@@ -65,68 +59,9 @@
     }
 
     .subtitle {
-      margin: 0 0 14px;
-      font-size: 0.82rem;
-      color: rgba(255, 255, 255, 0.82);
-    }
-
-    .stat-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-      margin-bottom: 12px;
-    }
-
-    .stat-box {
-      background: rgba(255, 255, 255, 0.1);
-      border-radius: 10px;
-      padding: 10px 12px;
-    }
-
-    .stat-label {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-      opacity: 0.8;
-    }
-
-    .stat-value {
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-
-    .progress-wrap {
-      background: rgba(255, 255, 255, 0.2);
-      border-radius: 999px;
-      height: 8px;
-      overflow: hidden;
-      margin-bottom: 8px;
-    }
-
-    .progress-bar {
-      background: #4ade80;
-      height: 100%;
-      width: 0%;
-      transition: width 0.25s ease;
-    }
-
-    .summary-footer {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.82rem;
-      opacity: 0.95;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .eligible-pill {
-      font-weight: 700;
-      padding: 2px 10px;
-      border-radius: 999px;
-      font-size: 0.78rem;
-      background: rgba(255, 255, 255, 0.15);
+      margin: 0;
+      font-size: 0.85rem;
+      color: var(--muted);
     }
 
     label {
@@ -189,19 +124,46 @@
       background: var(--primary-dark);
     }
 
-    .report-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: baseline;
-      gap: 8px;
-      flex-wrap: wrap;
-      margin-bottom: 10px;
+    .report-box {
+      background: var(--navy);
+      color: #fff;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+
+    .report-title {
+      font-size: 0.8rem;
+      letter-spacing: 0.04em;
+      font-weight: 700;
+      opacity: 0.95;
+      margin-bottom: 4px;
     }
 
     .report-period {
       font-size: 0.82rem;
-      color: var(--muted);
-      margin: -6px 0 0;
+      opacity: 0.85;
+      padding-bottom: 10px;
+      margin-bottom: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .metric-label {
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      opacity: 0.78;
+    }
+
+    .metric-value {
+      font-size: 1.15rem;
+      font-weight: 700;
+      margin-top: 2px;
     }
 
     .history-list,
@@ -304,37 +266,9 @@
 </head>
 <body>
   <div class="container">
-    <div class="card summary-card">
+    <div class="card">
       <h1>Walmart Hours Tracker</h1>
-      <p class="subtitle">FAC NO: 532 &bull; Oct 4, 2026 – Oct 2, 2027 &bull; Goal: 1,248 hrs</p>
-
-      <div class="stat-grid">
-        <div class="stat-box">
-          <div class="stat-label">Projected Total</div>
-          <div class="stat-value" id="totalHours">0.00</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Pace vs. 24h/Wk</div>
-          <div class="stat-value" id="paceDelta">+0.00</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Hours Remaining</div>
-          <div class="stat-value" id="hoursRemaining">1248.00</div>
-        </div>
-        <div class="stat-box">
-          <div class="stat-label">Avg Needed / Wk</div>
-          <div class="stat-value" id="avgNeeded">24.00</div>
-        </div>
-      </div>
-
-      <div class="progress-wrap">
-        <div class="progress-bar" id="progressBar"></div>
-      </div>
-
-      <div class="summary-footer">
-        <span id="loggedSummary">Logged so far: 0.00 hrs &bull; Avg: 0.00/wk</span>
-        <span class="eligible-pill" id="eligibleStatus">ELIGIBLE: NO</span>
-      </div>
+      <p class="subtitle">Rolling benefit year starts Oct 4, 2026 &bull; Goal: 1,248 hrs (24.00/wk)</p>
     </div>
 
     <div class="card">
@@ -364,11 +298,25 @@
     </div>
 
     <div class="card">
-      <div class="report-header">
-        <h2 style="margin: 0;">Walmart Week Breakdown Report</h2>
-        <span id="reportPaceBadge" class="delta-zero">0.00 vs target</span>
+      <h2>Walmart Week Breakdown Report</h2>
+      <div class="report-box">
+        <div class="report-title">ANNUAL ELIGIBILITY REPORT (FAC NO: 532)</div>
+        <div class="report-period" id="reviewPeriod">Review Period: 10/04/2026 to 10/02/2027</div>
+        <div class="metrics">
+          <div>
+            <div class="metric-label">Total Hours</div>
+            <div class="metric-value" id="totalHours">0.00</div>
+          </div>
+          <div>
+            <div class="metric-label">Average</div>
+            <div class="metric-value" id="avgHours">0.00</div>
+          </div>
+          <div>
+            <div class="metric-label">Eligible</div>
+            <div class="metric-value" id="eligibleStatus">NO</div>
+          </div>
+        </div>
       </div>
-      <div class="report-period" id="reviewPeriod">Review Period: 10/04/2026 to 10/02/2027</div>
       <div id="weekList" class="week-list"></div>
     </div>
   </div>
@@ -480,7 +428,6 @@
     }
 
     function renderDashboard() {
-      // History list
       const historyEl = document.getElementById("historyList");
       if (!shifts.length) {
         historyEl.innerHTML = '<div class="empty">No individual shifts recorded yet.</div>';
@@ -496,7 +443,6 @@
         `).join("");
       }
 
-      // 52-week rolling benefit year breakdown
       const start = parseLocalDate(BENEFIT_START);
       const end = new Date(start);
       end.setDate(end.getDate() + (TOTAL_WEEKS * 7) - 1);
@@ -506,9 +452,7 @@
       const today = new Date();
       today.setHours(0, 0, 0, 0);
 
-      let projectedTotal = 0;
-      let loggedTotal = 0;
-      let remainingWeeks = 0;
+      let total = 0;
       const weekRows = [];
 
       for (let w = 0; w < TOTAL_WEEKS; w++) {
@@ -528,12 +472,7 @@
         const usesPlaceholder = isFuture && loggedSum === 0;
         const weekHours = usesPlaceholder ? DEFAULT_FUTURE_WEEK_HOURS : loggedSum;
 
-        if (isFuture || (loggedSum === 0 && wEnd >= today)) {
-          remainingWeeks++;
-        }
-
-        loggedTotal += loggedSum;
-        projectedTotal += weekHours;
+        total += weekHours;
 
         const weekDelta = weekHours - DEFAULT_FUTURE_WEEK_HOURS;
         const weekDeltaText = usesPlaceholder ? "est" : formatDelta(weekDelta);
@@ -550,30 +489,13 @@
         `);
       }
 
-      const avg = projectedTotal / TOTAL_WEEKS;
-      const totalDelta = projectedTotal - TARGET_HOURS;
-      const remaining = Math.max(0, TARGET_HOURS - loggedTotal);
-      const avgNeeded = remainingWeeks > 0 ? remaining / remainingWeeks : 0;
-      const pct = Math.min(100, (loggedTotal / TARGET_HOURS) * 100);
-
-      document.getElementById("totalHours").textContent = projectedTotal.toFixed(2);
-      document.getElementById("hoursRemaining").textContent = remaining.toFixed(2);
-      document.getElementById("avgNeeded").textContent = avgNeeded.toFixed(2);
-      document.getElementById("loggedSummary").textContent =
-        `Logged: ${loggedTotal.toFixed(2)} hrs • Avg: ${avg.toFixed(2)}/wk • ${remainingWeeks} wks left`;
-      document.getElementById("progressBar").style.width = `${pct.toFixed(1)}%`;
-
-      const paceEl = document.getElementById("paceDelta");
-      paceEl.textContent = formatDelta(totalDelta);
-      paceEl.style.color = Math.abs(totalDelta) < 0.005 ? "#e5e7eb" : (totalDelta > 0 ? "#4ade80" : "#f87171");
-
-      const reportPaceEl = document.getElementById("reportPaceBadge");
-      reportPaceEl.className = deltaClass(totalDelta);
-      reportPaceEl.textContent = `${formatDelta(totalDelta)} vs 1,248h`;
+      const avg = total / TOTAL_WEEKS;
+      document.getElementById("totalHours").textContent = total.toFixed(2);
+      document.getElementById("avgHours").textContent = avg.toFixed(2);
 
       const eligibleEl = document.getElementById("eligibleStatus");
-      const eligible = projectedTotal >= TARGET_HOURS;
-      eligibleEl.textContent = eligible ? "ELIGIBLE: YES" : "ELIGIBLE: NO";
+      const eligible = total >= TARGET_HOURS;
+      eligibleEl.textContent = eligible ? "YES" : "NO";
       eligibleEl.style.color = eligible ? "#4ade80" : "#fbbf24";
 
       document.getElementById("weekList").innerHTML = weekRows.join("");
