@@ -116,7 +116,9 @@
       justify-content: space-between;
       align-items: center;
       font-size: 0.82rem;
-      opacity: 0.92;
+      opacity: 0.95;
+      gap: 8px;
+      flex-wrap: wrap;
     }
 
     .eligible-pill {
@@ -187,10 +189,19 @@
       background: var(--primary-dark);
     }
 
+    .report-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+
     .report-period {
       font-size: 0.82rem;
       color: var(--muted);
-      margin: -6px 0 10px;
+      margin: -6px 0 0;
     }
 
     .history-list,
@@ -198,7 +209,7 @@
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-height: 290px;
+      max-height: 310px;
       overflow-y: auto;
     }
 
@@ -206,6 +217,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      gap: 8px;
       padding: 8px 10px;
       border-radius: 8px;
       background: #f9fafb;
@@ -222,6 +234,27 @@
     .hours-badge {
       font-weight: 700;
       color: var(--primary-dark);
+    }
+
+    .delta-pos {
+      color: var(--success);
+      font-weight: 700;
+      font-size: 0.82rem;
+      margin-left: 4px;
+    }
+
+    .delta-neg {
+      color: var(--danger);
+      font-weight: 700;
+      font-size: 0.82rem;
+      margin-left: 4px;
+    }
+
+    .delta-zero {
+      color: var(--muted);
+      font-weight: 600;
+      font-size: 0.82rem;
+      margin-left: 4px;
     }
 
     .delete-btn {
@@ -281,8 +314,8 @@
           <div class="stat-value" id="totalHours">0.00</div>
         </div>
         <div class="stat-box">
-          <div class="stat-label">Weekly Average</div>
-          <div class="stat-value" id="avgHours">0.00</div>
+          <div class="stat-label">Pace vs. 24h/Wk</div>
+          <div class="stat-value" id="paceDelta">+0.00</div>
         </div>
         <div class="stat-box">
           <div class="stat-label">Hours Remaining</div>
@@ -299,7 +332,7 @@
       </div>
 
       <div class="summary-footer">
-        <span id="loggedSummary">Logged so far: 0.00 hrs</span>
+        <span id="loggedSummary">Logged so far: 0.00 hrs &bull; Avg: 0.00/wk</span>
         <span class="eligible-pill" id="eligibleStatus">ELIGIBLE: NO</span>
       </div>
     </div>
@@ -331,7 +364,10 @@
     </div>
 
     <div class="card">
-      <h2>Walmart Week Breakdown Report</h2>
+      <div class="report-header">
+        <h2 style="margin: 0;">Walmart Week Breakdown Report</h2>
+        <span id="reportPaceBadge" class="delta-zero">0.00 vs target</span>
+      </div>
       <div class="report-period" id="reviewPeriod">Review Period: 10/04/2026 to 10/02/2027</div>
       <div id="weekList" class="week-list"></div>
     </div>
@@ -368,6 +404,16 @@
       const m = String(dateObj.getMonth() + 1).padStart(2, "0");
       const d = String(dateObj.getDate()).padStart(2, "0");
       return `${m}/${d}/${dateObj.getFullYear()}`;
+    }
+
+    function formatDelta(val) {
+      if (Math.abs(val) < 0.005) return "0.00";
+      return `${val > 0 ? "+" : ""}${val.toFixed(2)}`;
+    }
+
+    function deltaClass(val) {
+      if (Math.abs(val) < 0.005) return "delta-zero";
+      return val > 0 ? "delta-pos" : "delta-neg";
     }
 
     function setStatus(text, color) {
@@ -482,33 +528,48 @@
         const usesPlaceholder = isFuture && loggedSum === 0;
         const weekHours = usesPlaceholder ? DEFAULT_FUTURE_WEEK_HOURS : loggedSum;
 
-        if (isFuture || loggedSum === 0 && wEnd >= today) {
+        if (isFuture || (loggedSum === 0 && wEnd >= today)) {
           remainingWeeks++;
         }
 
         loggedTotal += loggedSum;
         projectedTotal += weekHours;
 
+        const weekDelta = weekHours - DEFAULT_FUTURE_WEEK_HOURS;
+        const weekDeltaText = usesPlaceholder ? "est" : formatDelta(weekDelta);
+        const weekDeltaCls = usesPlaceholder ? "delta-zero" : deltaClass(weekDelta);
+
         weekRows.push(`
           <div class="row-item ${usesPlaceholder ? "placeholder" : ""}">
             <span>Wk ${w + 1}: ${formatShortDate(wStart)} - ${formatShortDate(wEnd)}</span>
-            <span class="hours-badge">${weekHours.toFixed(2)}h${usesPlaceholder ? " (est)" : ""}</span>
+            <span>
+              <span class="hours-badge">${weekHours.toFixed(2)}h</span>
+              <span class="${weekDeltaCls}">(${weekDeltaText})</span>
+            </span>
           </div>
         `);
       }
 
       const avg = projectedTotal / TOTAL_WEEKS;
+      const totalDelta = projectedTotal - TARGET_HOURS;
       const remaining = Math.max(0, TARGET_HOURS - loggedTotal);
       const avgNeeded = remainingWeeks > 0 ? remaining / remainingWeeks : 0;
       const pct = Math.min(100, (loggedTotal / TARGET_HOURS) * 100);
 
       document.getElementById("totalHours").textContent = projectedTotal.toFixed(2);
-      document.getElementById("avgHours").textContent = avg.toFixed(2);
       document.getElementById("hoursRemaining").textContent = remaining.toFixed(2);
       document.getElementById("avgNeeded").textContent = avgNeeded.toFixed(2);
       document.getElementById("loggedSummary").textContent =
-        `Logged so far: ${loggedTotal.toFixed(2)} hrs (${remainingWeeks} wks left)`;
+        `Logged: ${loggedTotal.toFixed(2)} hrs • Avg: ${avg.toFixed(2)}/wk • ${remainingWeeks} wks left`;
       document.getElementById("progressBar").style.width = `${pct.toFixed(1)}%`;
+
+      const paceEl = document.getElementById("paceDelta");
+      paceEl.textContent = formatDelta(totalDelta);
+      paceEl.style.color = Math.abs(totalDelta) < 0.005 ? "#e5e7eb" : (totalDelta > 0 ? "#4ade80" : "#f87171");
+
+      const reportPaceEl = document.getElementById("reportPaceBadge");
+      reportPaceEl.className = deltaClass(totalDelta);
+      reportPaceEl.textContent = `${formatDelta(totalDelta)} vs 1,248h`;
 
       const eligibleEl = document.getElementById("eligibleStatus");
       const eligible = projectedTotal >= TARGET_HOURS;
