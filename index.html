@@ -1,508 +1,520 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Walmart Hours Tracker</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Walmart Hours & Eligibility Tracker</title>
   <style>
     :root {
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #1f2937;
-      --muted: #6b7280;
-      --primary: #0071ce;
-      --primary-dark: #004c91;
-      --navy: #002d5c;
-      --border: #e5e7eb;
-      --danger: #dc2626;
-      --success: #16a34a;
-      --warning: #d97706;
+      --primary: #0071dc;
+      --primary-hover: #005bb5;
+      --bg: #f4f6f8;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --text-light: #64748b;
+      --border: #e2e8f0;
+      --radius: 12px;
+      --success-bg: #dcfce7;
+      --success-text: #166534;
+      --danger-bg: #fee2e2;
+      --danger-text: #991b1b;
     }
 
-    * { box-sizing: border-box; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+    body { background-color: var(--bg); color: var(--text); padding: 16px 16px 70px; display: flex; justify-content: center; }
+    .container { width: 100%; max-width: 480px; }
+    
+    header { text-align: center; margin-bottom: 20px; }
+    header h1 { font-size: 20px; font-weight: 700; color: var(--text); }
+    header p { font-size: 13px; color: var(--text-light); margin-top: 4px; }
 
-    body {
-      margin: 0;
-      padding: 16px 12px 90px;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.4;
-    }
+    .card { background: var(--card-bg); border-radius: var(--radius); padding: 20px; box-shadow: 0 1px 3px rgba(0,0,0,0.05); margin-bottom: 16px; border: 1px solid var(--border); }
+    .card h3 { font-size: 15px; font-weight: 600; margin-bottom: 12px; color: var(--text); }
 
-    .container {
-      max-width: 560px;
-      margin: 0 auto;
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
+    /* Portal Banner */
+    .portal-banner { background: #002d72; color: white; padding: 12px; border-radius: 8px; margin-bottom: 14px; font-size: 12px; }
+    .portal-banner-title { font-weight: 700; font-size: 13px; margin-bottom: 4px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .portal-meta-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; margin-top: 8px; border-top: 1px solid rgba(255,255,255,0.2); padding-top: 8px; }
+    .portal-meta-item .p-label { font-size: 9px; text-transform: uppercase; color: #93c5fd; }
+    .portal-meta-item .p-val { font-size: 13px; font-weight: 700; }
 
-    .card {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 16px;
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.06);
-    }
+    /* Metrics Grid (4 Boxes) */
+    .metrics-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 16px; }
+    .metric-box { background: var(--bg); padding: 12px; border-radius: 8px; text-align: center; border: 1px solid var(--border); }
+    .metric-box .label { font-size: 10px; text-transform: uppercase; letter-spacing: 0.5px; color: var(--text-light); margin-bottom: 4px; }
+    .metric-box .value { font-size: 18px; font-weight: 700; color: var(--primary); }
+    .metric-box .value.black-text { color: #1e293b; }
+    .metric-box.status-box { display: flex; flex-direction: column; justify-content: center; align-items: center; }
 
-    h1 {
-      margin: 0 0 4px;
-      font-size: 1.35rem;
-      color: var(--navy);
-    }
+    .status-badge { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: 700; margin-top: 4px; }
+    .status-badge.success { background-color: var(--success-bg); color: var(--success-text); }
+    .status-badge.danger { background-color: var(--danger-bg); color: var(--danger-text); }
 
-    h2 {
-      margin: 0 0 12px;
-      font-size: 1.05rem;
-      color: var(--navy);
-    }
+    /* Form Controls */
+    .form-group { margin-bottom: 12px; }
+    .form-group label { display: block; font-size: 13px; font-weight: 600; color: var(--text-light); margin-bottom: 6px; }
+    input[type="date"], input[type="number"] { width: 100%; padding: 12px; border: 1px solid var(--border); border-radius: 8px; font-size: 16px; outline: none; background: #fff; }
+    input:focus { border-color: var(--primary); }
 
-    .subtitle {
-      margin: 0;
-      font-size: 0.85rem;
-      color: var(--muted);
-    }
+    .quick-btns { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
+    .quick-btn { background: var(--bg); border: 1px solid var(--border); border-radius: 8px; padding: 10px; font-size: 14px; font-weight: 600; cursor: pointer; text-align: center; }
+    .quick-btn.selected { background: var(--primary); color: white; border-color: var(--primary); }
 
-    label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      margin-bottom: 6px;
-      color: #374151;
-    }
+    .btn-primary { width: 100%; background: var(--primary); color: white; border: none; border-radius: 8px; padding: 14px; font-size: 15px; font-weight: 600; cursor: pointer; }
+    .btn-primary:active { background: var(--primary-hover); }
 
-    input[type="date"],
-    input[type="number"] {
-      width: 100%;
-      padding: 11px 12px;
-      font-size: 16px;
-      border: 1px solid #d1d5db;
-      border-radius: 10px;
-      background: #f9fafb;
-      color: var(--text);
-      margin-bottom: 12px;
-      -webkit-appearance: none;
-    }
+    /* Lists */
+    .list-container { max-height: 260px; overflow-y: auto; }
+    .list-item { display: flex; align-items: center; justify-content: space-between; padding: 10px 8px; border-bottom: 1px solid var(--border); font-size: 13px; gap: 8px; }
+    .list-item:last-child { border-bottom: none; }
 
-    .quick-grid {
-      display: grid;
-      grid-template-columns: repeat(4, 1fr);
-      gap: 8px;
-      margin-bottom: 12px;
-    }
+    .col-seq { flex: 0 0 55px; font-weight: 700; color: var(--primary); }
+    .col-main { flex: 1; display: flex; flex-direction: column; }
+    .col-hours { flex: 0 0 70px; text-align: right; }
+    .item-title { font-weight: 600; color: var(--text); }
+    .item-subtitle { color: var(--text-light); font-size: 11px; margin-top: 1px; }
+    .item-hours-badge { font-weight: 700; font-size: 14px; color: var(--primary); }
 
-    .quick-btn {
-      padding: 12px 6px;
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--primary-dark);
-      background: #eff6ff;
-      border: 1px solid #bfdbfe;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-
-    .quick-btn:active {
-      background: var(--primary);
-      color: #fff;
-    }
-
-    .save-btn {
-      width: 100%;
-      padding: 13px;
-      font-size: 16px;
-      font-weight: 700;
-      color: #fff;
-      background: var(--primary);
-      border: none;
-      border-radius: 10px;
-      cursor: pointer;
-    }
-
-    .save-btn:active {
-      background: var(--primary-dark);
-    }
-
-    .report-box {
-      background: var(--navy);
-      color: #fff;
-      border-radius: 12px;
-      padding: 14px;
-      margin-bottom: 12px;
-    }
-
-    .report-title {
-      font-size: 0.8rem;
-      letter-spacing: 0.04em;
-      font-weight: 700;
-      opacity: 0.95;
-      margin-bottom: 4px;
-    }
-
-    .report-period {
-      font-size: 0.82rem;
-      opacity: 0.85;
-      padding-bottom: 10px;
-      margin-bottom: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.2);
-    }
-
-    .metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      gap: 8px;
-    }
-
-    .metric-label {
-      font-size: 0.7rem;
-      text-transform: uppercase;
-      opacity: 0.78;
-    }
-
-    .metric-value {
-      font-size: 1.15rem;
-      font-weight: 700;
-      margin-top: 2px;
-    }
-
-    .history-list,
-    .week-list {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      max-height: 310px;
-      overflow-y: auto;
-    }
-
-    .row-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      background: #f9fafb;
-      border: 1px solid var(--border);
-      font-size: 0.9rem;
-    }
-
-    .row-item.placeholder {
-      background: #f8fafc;
-      color: var(--muted);
-      border-style: dashed;
-    }
-
-    .hours-badge {
-      font-weight: 700;
-      color: var(--primary-dark);
-    }
-
-    .delta-pos {
-      color: var(--success);
-      font-weight: 700;
-      font-size: 0.82rem;
-      margin-left: 4px;
-    }
-
-    .delta-neg {
-      color: var(--danger);
-      font-weight: 700;
-      font-size: 0.82rem;
-      margin-left: 4px;
-    }
-
-    .delta-zero {
-      color: var(--muted);
-      font-weight: 600;
-      font-size: 0.82rem;
-      margin-left: 4px;
-    }
-
-    .delete-btn {
-      background: transparent;
-      border: none;
-      color: var(--danger);
-      font-weight: 600;
-      font-size: 0.85rem;
-      cursor: pointer;
-      padding: 4px 6px;
-    }
-
-    .empty {
-      color: var(--muted);
-      font-size: 0.9rem;
-      text-align: center;
-      padding: 12px 0;
-    }
-
-    .sync-pill {
-      position: fixed;
-      right: 12px;
-      bottom: 12px;
-      background: #fff;
-      border: 1px solid #d1d5db;
-      border-radius: 999px;
-      padding: 7px 14px;
-      font-size: 12px;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.14);
-      z-index: 999;
-    }
-
-    .restore-link {
-      background: none;
-      border: none;
-      padding: 0;
-      font-size: 12px;
-      font-weight: 600;
-      color: var(--primary);
-      text-decoration: underline;
-      cursor: pointer;
-    }
+    .delete-btn { background: none; border: none; color: #ef4444; cursor: pointer; font-size: 13px; padding: 4px 8px; }
+    .empty-state { text-align: center; color: var(--text-light); font-size: 13px; padding: 12px 0; }
+    .reset-link { text-align: right; margin-top: 6px; }
+    .reset-link button { background: none; border: none; color: var(--text-light); font-size: 11px; text-decoration: underline; cursor: pointer; }
   </style>
 </head>
 <body>
+
   <div class="container">
-    <div class="card">
+    <header>
       <h1>Walmart Hours Tracker</h1>
-      <p class="subtitle">Rolling benefit year starts Oct 4, 2026 &bull; Goal: 1,248 hrs (24.00/wk)</p>
-    </div>
+      <p>New Benefit Year Pacing Dashboard (Start: Oct 4, 2026)</p>
+    </header>
 
-    <div class="card">
-      <h2>Log Daily Shift</h2>
-      <label for="shiftDate">Shift Date:</label>
-      <input type="date" id="shiftDate" />
-
-      <label>Quick Select Hours (Instant Save):</label>
-      <div class="quick-grid">
-        <button class="quick-btn" type="button" onclick="quickSave(4)">4</button>
-        <button class="quick-btn" type="button" onclick="quickSave(6)">6</button>
-        <button class="quick-btn" type="button" onclick="quickSave(8)">8</button>
-        <button class="quick-btn" type="button" onclick="quickSave(10)">10</button>
-        <button class="quick-btn" type="button" onclick="quickSave(5.5)">5.5</button>
-        <button class="quick-btn" type="button" onclick="quickSave(6.5)">6.5</button>
-        <button class="quick-btn" type="button" onclick="quickSave(7.5)">7.5</button>
-        <button class="quick-btn" type="button" onclick="quickSave(8.5)">8.5</button>
+    <!-- Metrics Dashboard: 4-Box Pacing Layout -->
+    <div class="metrics-grid">
+      <div class="metric-box">
+        <div class="label">Actual Weekly Average Past</div>
+        <div class="value black-text" id="stat-actual-avg">0.00 hrs</div>
       </div>
-
-      <input type="number" id="customHours" step="0.01" min="0" placeholder="Or custom hours & hit Save" />
-      <button class="save-btn" type="button" onclick="saveCustomShift()">Save Shift</button>
+      <div class="metric-box">
+        <div class="label">Required Weekly Pace to Reach 24</div>
+        <div class="value" id="stat-required-pace">24.00 hrs</div>
+      </div>
+      <div class="metric-box">
+        <div class="label">New Year Banked Hours</div>
+        <div class="value" id="stat-new-year-total" style="font-size:16px;">0.00h</div>
+      </div>
+      <div class="metric-box status-box">
+        <div class="label">Projected Year-End Avg</div>
+        <div class="value" id="stat-projected-avg" style="font-size:18px;">24.00 hrs</div>
+        <div id="stat-projected-badge" class="status-badge success">On Target</div>
+      </div>
     </div>
 
+    <!-- Daily Shift Entry Card -->
     <div class="card">
-      <h2>Individual Shift History</h2>
-      <div id="historyList" class="history-list"></div>
+      <h3>Log Daily Shift</h3>
+      <div class="form-group">
+        <label for="shift-date">Shift Date:</label>
+        <input type="date" id="shift-date">
+      </div>
+      <div class="form-group">
+        <label>Quick Select Hours (Instant Save):</label>
+        <div class="quick-btns">
+          <button class="quick-btn" onclick="quickSelectAndSave(4, this)">4</button>
+          <button class="quick-btn" onclick="quickSelectAndSave(6, this)">6</button>
+          <button class="quick-btn" onclick="quickSelectAndSave(8, this)">8</button>
+          <button class="quick-btn" onclick="quickSelectAndSave(10, this)">10</button>
+          <button class="quick-btn" onclick="quickSelectAndSave(5.5, this)">5.5</button>
+          <button class="quick-btn" onclick="quickSelectAndSave(6.5, this)">6.5</button>
+          <button class="quick-btn" onclick="quickSelectAndSave(7.5, this)">7.5</button>
+          <button class="quick-btn" onclick="quickSelectAndSave(8.5, this)">8.5</button>
+        </div>
+        <input type="number" id="hours-input" placeholder="Or custom hours & hit Save" step="0.25" min="0" max="24">
+      </div>
+      <button class="btn-primary" onclick="saveShift()">Save Shift</button>
     </div>
 
+    <!-- Individual Shift History (Locked In) -->
     <div class="card">
-      <h2>Walmart Week Breakdown Report</h2>
-      <div class="report-box">
-        <div class="report-title">ANNUAL ELIGIBILITY REPORT (FAC NO: 532)</div>
-        <div class="report-period" id="reviewPeriod">Review Period: 10/04/2026 to 10/02/2027</div>
-        <div class="metrics">
-          <div>
-            <div class="metric-label">Total Hours</div>
-            <div class="metric-value" id="totalHours">0.00</div>
+      <h3>Individual Shift History</h3>
+      <div class="list-container" id="daily-history-list">
+        <div class="empty-state">No individual shifts recorded yet.</div>
+      </div>
+      <div class="reset-link">
+        <button onclick="loadDefaultMarieData()">Reload Portal Baseline Data</button>
+      </div>
+    </div>
+
+    <!-- Portal Summary Report (Locked In) -->
+    <div class="card">
+      <h3>Walmart Week Breakdown Report</h3>
+      <div class="portal-banner">
+        <div class="portal-banner-title">Annual Eligibility Report (Fac No: 532)</div>
+        <div id="review-period-text">Review Period: --/--/---- to --/--/----</div>
+        <div class="portal-meta-grid">
+          <div class="portal-meta-item">
+            <div class="p-label">Total Hours</div>
+            <div class="p-val" id="portal-total">0.00</div>
           </div>
-          <div>
-            <div class="metric-label">Average</div>
-            <div class="metric-value" id="avgHours">0.00</div>
+          <div class="portal-meta-item">
+            <div class="p-label">Average</div>
+            <div class="p-val" id="portal-avg">0.00</div>
           </div>
-          <div>
-            <div class="metric-label">Eligible</div>
-            <div class="metric-value" id="eligibleStatus">NO</div>
+          <div class="portal-meta-item">
+            <div class="p-label">Eligible</div>
+            <div class="p-val" id="portal-eligible">NO</div>
           </div>
         </div>
       </div>
-      <div id="weekList" class="week-list"></div>
+      <div class="list-container" id="walmart-weeks-list">
+        <div class="empty-state">No weeks generated yet.</div>
+      </div>
     </div>
   </div>
 
-  <div class="sync-pill">
-    <span id="cloudStatus">Ready</span>
-    <button class="restore-link" type="button" onclick="restoreFromCloud()">Restore</button>
+  <!-- Floating Cloud Sync Status Pill -->
+  <div id="cloud-sync-pill" style="position: fixed; bottom: 12px; right: 12px; background: rgba(255, 255, 255, 0.95); border: 1px solid #e1e4e8; padding: 6px 12px; border-radius: 20px; font-size: 11px; font-family: sans-serif; box-shadow: 0 2px 8px rgba(0,0,0,0.15); z-index: 9999; display: flex; align-items: center; gap: 6px;">
+    <span id="cloud-sync-status" style="color: #2ea44f; font-weight: 500;">☁️ Synced</span>
+    <button onclick="restoreFromCloud()" style="background: none; border: none; color: #666; font-size: 11px; text-decoration: underline; cursor: pointer; padding: 0; margin-left: 4px;" title="Restore latest backup from Google Sheet">Restore</button>
   </div>
 
   <script>
     const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbz2v7AvEeDY43JmW0nIKhMt4belS2ZbnZK7lVxicQHTV2YkDjrP8d9k6GYxOpD1z1IP/exec";
     const STORAGE_KEY = "walmart_local_shifts";
-    const BENEFIT_START = "2026-10-04";
-    const TOTAL_WEEKS = 52;
-    const TARGET_HOURS = 1248;
-    const DEFAULT_FUTURE_WEEK_HOURS = 24;
 
-    let shifts = [];
-
-    function parseLocalDate(isoDate) {
-      const [y, m, d] = isoDate.split("-").map(Number);
-      return new Date(y, m - 1, d);
+    function parseLocalDate(dateStr) {
+      const parts = dateStr.split('-');
+      return new Date(parts[0], parts[1] - 1, parts[2]);
     }
 
-    function formatIsoDate(dateObj) {
-      const y = dateObj.getFullYear();
-      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
-      const d = String(dateObj.getDate()).padStart(2, "0");
+    const baseAnchor = new Date(2025, 9, 4); // Oct 4, 2025 baseline anchor
+    const newYearAnchor = new Date(2026, 9, 4); // Oct 4, 2026 new benefit year anchor
+
+    const marieBaselineWeeks = [
+      { seq: 1,  walmartWeek: 36, hours: 16.47 }, { seq: 2,  walmartWeek: 37, hours: 27.16 },
+      { seq: 3,  walmartWeek: 38, hours: 11.92 }, { seq: 4,  walmartWeek: 39, hours: 10.14 },
+      { seq: 5,  walmartWeek: 40, hours: 25.06 }, { seq: 6,  walmartWeek: 41, hours: 20.22 },
+      { seq: 7,  walmartWeek: 42, hours: 20.26 }, { seq: 8,  walmartWeek: 43, hours: 7.80 },
+      { seq: 9,  walmartWeek: 44, hours: 26.15 }, { seq: 10, walmartWeek: 45, hours: 32.28 },
+      { seq: 11, walmartWeek: 46, hours: 30.23 }, { seq: 12, walmartWeek: 47, hours: 18.83 },
+      { seq: 13, walmartWeek: 48, hours: 16.94 }, { seq: 14, walmartWeek: 49, hours: 30.93 },
+      { seq: 15, walmartWeek: 50, hours: 24.80 }, { seq: 16, walmartWeek: 51, hours: 36.30 },
+      { seq: 17, walmartWeek: 52, hours: 27.24 }, { seq: 18, walmartWeek: 1,  hours: 29.53 },
+      { seq: 19, walmartWeek: 2,  hours: 19.82 }, { seq: 20, walmartWeek: 3,  hours: 28.55 },
+      { seq: 21, walmartWeek: 4,  hours: 5.19 },  { seq: 22, walmartWeek: 5,  hours: 11.49 },
+      { seq: 23, walmartWeek: 6,  hours: 35.32 }, { seq: 24, walmartWeek: 7,  hours: 36.51 },
+      { seq: 25, walmartWeek: 8,  hours: 24.37 }, { seq: 26, walmartWeek: 9,  hours: 21.47 },
+      { seq: 27, walmartWeek: 10, hours: 10.90 }, { seq: 28, walmartWeek: 11, hours: 22.48 },
+      { seq: 29, walmartWeek: 12, hours: 21.01 }, { seq: 30, walmartWeek: 13, hours: 18.32 },
+      { seq: 31, walmartWeek: 14, hours: 43.29 }, { seq: 32, walmartWeek: 15, hours: 27.29 },
+      { seq: 33, walmartWeek: 16, hours: 18.32 }, { seq: 34, walmartWeek: 17, hours: 22.18 },
+      { seq: 35, walmartWeek: 18, hours: 26.19 }, { seq: 36, walmartWeek: 19, hours: 29.82 },
+      { seq: 37, walmartWeek: 20, hours: 33.03 }, { seq: 38, walmartWeek: 21, hours: 37.07 },
+      { seq: 39, walmartWeek: 22, hours: 37.73 }, { seq: 40, walmartWeek: 23, hours: 0.00 },
+      { seq: 41, walmartWeek: 24, hours: 33.65 }, { seq: 42, walmartWeek: 25, hours: 18.75 },
+      { seq: 43, walmartWeek: 26, hours: 26.06 }, { seq: 44, walmartWeek: 27, hours: 33.19 },
+      { seq: 45, walmartWeek: 28, hours: 41.01 }, { seq: 46, walmartWeek: 29, hours: 39.36 },
+      { seq: 47, walmartWeek: 30, hours: 25.48 }, { seq: 48, walmartWeek: 31, hours: 15.66 },
+      { seq: 49, walmartWeek: 32, hours: 21.84 }, { seq: 50, walmartWeek: 33, hours: 36.15 },
+      { seq: 51, walmartWeek: 34, hours: 42.23 }, { seq: 52, walmartWeek: 35, hours: 18.28 },
+      { seq: 53, walmartWeek: 36, hours: 0.00 }
+    ];
+
+    function walmartWeekToDate(walmartWeekNum, seqIndex) {
+      const targetDate = new Date(baseAnchor.getTime());
+      targetDate.setDate(baseAnchor.getDate() + (seqIndex - 1) * 7);
+      const y = targetDate.getFullYear();
+      const m = String(targetDate.getMonth() + 1).padStart(2, '0');
+      const d = String(targetDate.getDate()).padStart(2, '0');
       return `${y}-${m}-${d}`;
     }
 
-    function formatShortDate(dateObj) {
-      const m = String(dateObj.getMonth() + 1).padStart(2, "0");
-      const d = String(dateObj.getDate()).padStart(2, "0");
-      return `${m}/${d}/${dateObj.getFullYear()}`;
-    }
-
-    function formatDelta(val) {
-      if (Math.abs(val) < 0.005) return "0.00";
-      return `${val > 0 ? "+" : ""}${val.toFixed(2)}`;
-    }
-
-    function deltaClass(val) {
-      if (Math.abs(val) < 0.005) return "delta-zero";
-      return val > 0 ? "delta-pos" : "delta-neg";
-    }
-
-    function setStatus(text, color) {
-      const el = document.getElementById("cloudStatus");
-      if (!el) return;
-      el.textContent = text;
-      el.style.color = color || "#374151";
-    }
-
-    function loadLocalShifts() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return [];
-        const parsed = JSON.parse(raw);
-        return Array.isArray(parsed) ? parsed : [];
-      } catch (e) {
-        return [];
-      }
-    }
-
-    function persistLocal() {
+    let shifts = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+    if (!shifts || !Array.isArray(shifts) || shifts.length === 0) {
+      shifts = [];
+      marieBaselineWeeks.forEach(b => {
+        if (b.hours > 0) {
+          shifts.push({ date: walmartWeekToDate(b.walmartWeek, b.seq), hours: b.hours });
+        }
+      });
       localStorage.setItem(STORAGE_KEY, JSON.stringify(shifts));
     }
 
-    function upsertShift(dateVal, hoursVal) {
-      const hours = Number(hoursVal);
-      if (!dateVal || !Number.isFinite(hours) || hours <= 0) return;
+    function loadDefaultMarieData() {
+      shifts = [];
+      marieBaselineWeeks.forEach(b => {
+        if (b.hours > 0) {
+          shifts.push({ date: walmartWeekToDate(b.walmartWeek, b.seq), hours: b.hours });
+        }
+      });
+      saveAndRefresh();
+    }
 
-      const idx = shifts.findIndex(s => s.date === dateVal);
-      if (idx >= 0) {
-        shifts[idx] = { date: dateVal, hours: hours };
+    document.getElementById('shift-date').valueAsDate = new Date();
+
+    function quickSelectAndSave(val, btn) {
+      const dateVal = document.getElementById('shift-date').value;
+      if (!dateVal) { alert('Please select a date.'); return; }
+
+      document.querySelectorAll('.quick-btn').forEach(b => b.classList.remove('selected'));
+      btn.classList.add('selected');
+      document.getElementById('hours-input').value = val;
+
+      const existing = shifts.find(s => s.date === dateVal);
+      if (existing) {
+        existing.hours = val;
       } else {
-        shifts.push({ date: dateVal, hours: hours });
+        shifts.push({ date: dateVal, hours: val });
       }
 
-      shifts.sort((a, b) => b.date.localeCompare(a.date));
-      persistLocal();
-      renderDashboard();
-      syncToCloud();
+      saveAndRefresh();
     }
 
-    function quickSave(hours) {
-      const dateVal = document.getElementById("shiftDate").value;
-      upsertShift(dateVal, hours);
-    }
+    function saveShift() {
+      const dateVal = document.getElementById('shift-date').value;
+      const hoursVal = parseFloat(document.getElementById('hours-input').value);
 
-    function saveCustomShift() {
-      const dateVal = document.getElementById("shiftDate").value;
-      const input = document.getElementById("customHours");
-      const hours = Number(input.value);
-      if (!dateVal || !Number.isFinite(hours) || hours <= 0) {
-        alert("Enter a valid date and hours.");
-        return;
+      if (!dateVal) { alert('Please select a date.'); return; }
+      if (isNaN(hoursVal) || hoursVal < 0) { alert('Please enter valid hours (0 or greater).'); return; }
+
+      const existing = shifts.find(s => s.date === dateVal);
+      if (existing) {
+        existing.hours = hoursVal;
+      } else {
+        shifts.push({ date: dateVal, hours: hoursVal });
       }
-      upsertShift(dateVal, hours);
-      input.value = "";
+
+      document.getElementById('hours-input').value = '';
+      document.querySelectorAll('.quick-btn').forEach(b => b.classList.remove('selected'));
+      saveAndRefresh();
     }
 
     function deleteShift(dateVal) {
       shifts = shifts.filter(s => s.date !== dateVal);
-      persistLocal();
-      renderDashboard();
+      saveAndRefresh();
+    }
+
+    function saveAndRefresh() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(shifts));
+      updateDashboard();
       syncToCloud();
     }
 
-    function renderDashboard() {
-      const historyEl = document.getElementById("historyList");
-      if (!shifts.length) {
-        historyEl.innerHTML = '<div class="empty">No individual shifts recorded yet.</div>';
+    function getActiveWindowStart() {
+      if (!shifts || shifts.length === 0) return 0;
+      let maxTime = baseAnchor.getTime();
+      shifts.forEach(s => {
+        let d = parseLocalDate(s.date).getTime();
+        if (d > maxTime) maxTime = d;
+      });
+      const diffDays = Math.floor((maxTime - baseAnchor.getTime()) / (1000 * 60 * 60 * 24));
+      const currentWeekIndex = Math.floor(diffDays / 7);
+      
+      let startWeek = currentWeekIndex - 52;
+      if (startWeek < 0) startWeek = 0;
+      return startWeek;
+    }
+
+    function formatDateShort(dateObj) {
+      return `${dateObj.getMonth() + 1}/${dateObj.getDate()}`;
+    }
+
+    function formatDateFull(dateObj) {
+      return `${String(dateObj.getMonth() + 1).padStart(2, '0')}/${String(dateObj.getDate()).padStart(2, '0')}/${dateObj.getFullYear()}`;
+    }
+
+    function updateDashboard() {
+      const startWeek = getActiveWindowStart();
+      const validShifts = [];
+      const weekMap = {};
+
+      for (let i = 0; i < 53; i++) {
+        let weekIndex = startWeek + i;
+        let dummySat = new Date(baseAnchor.getTime());
+        dummySat.setDate(baseAnchor.getDate() + weekIndex * 7);
+        
+        let dummyFri = new Date(dummySat.getTime());
+        dummyFri.setDate(dummySat.getDate() + 6);
+
+        let wkNum = ((weekIndex + 35) % 53) + 1;
+        let seq = i + 1;
+
+        weekMap[weekIndex] = {
+          seq: seq,
+          walmartWeekNum: wkNum,
+          dateRangeStr: `${formatDateShort(dummySat)} - ${formatDateShort(dummyFri)}`,
+          sortKey: dummySat.getTime(),
+          startDateObj: dummySat,
+          endDateObj: dummyFri,
+          totalHours: 0,
+          shifts: []
+        };
+      }
+
+      shifts.forEach(shift => {
+        const d = parseLocalDate(shift.date);
+        const diffDays = Math.floor((d - baseAnchor) / (1000 * 60 * 60 * 24));
+        const weekIndex = Math.floor(diffDays / 7);
+
+        if (weekMap[weekIndex]) {
+          validShifts.push(shift);
+          weekMap[weekIndex].totalHours += shift.hours;
+          weekMap[weekIndex].shifts.push(shift);
+        }
+      });
+
+      let aggregatedWeeks = Object.values(weekMap);
+      aggregatedWeeks.sort((a, b) => a.seq - b.seq);
+
+      const totalActiveHours = aggregatedWeeks.reduce((sum, w) => sum + w.totalHours, 0);
+      const weeklyAvg = totalActiveHours / 52;
+
+      // --- New Benefit Year Pacing Calculations (Start Oct 4, 2026) ---
+      const now = new Date();
+      now.setHours(23, 59, 59, 999);
+
+      const diffTimeNewYear = now - newYearAnchor;
+      const diffDaysNewYear = Math.floor(diffTimeNewYear / (1000 * 60 * 60 * 24));
+      let elapsedWeeksNewYear = Math.floor(diffDaysNewYear / 7);
+      if (elapsedWeeksNewYear < 0) elapsedWeeksNewYear = 0;
+      if (elapsedWeeksNewYear > 52) elapsedWeeksNewYear = 52;
+      const remainingWeeksNewYear = 52 - elapsedWeeksNewYear;
+
+      // 1. Only count shifts up to today for Past Banked Hours & Past Average
+      let newYearBankedHours = 0;
+      shifts.forEach(s => {
+        const d = parseLocalDate(s.date);
+        if (d >= newYearAnchor && d <= now) {
+          newYearBankedHours += s.hours;
+        }
+      });
+
+      const actualWeeklyAvgNewYear = elapsedWeeksNewYear > 0 ? (newYearBankedHours / elapsedWeeksNewYear) : 0;
+
+      // 2. Build week-by-week projection for all 52 weeks of the new benefit year
+      let projectedTotalNewYearHours = 0;
+      for (let w = 0; w < 52; w++) {
+        const wkStart = new Date(newYearAnchor.getTime());
+        wkStart.setDate(newYearAnchor.getDate() + (w * 7));
+        const wkEnd = new Date(wkStart.getTime());
+        wkEnd.setDate(wkStart.getDate() + 6);
+        wkEnd.setHours(23, 59, 59, 999);
+
+        let weekLoggedHours = 0;
+        let hasShiftsInWeek = false;
+        shifts.forEach(s => {
+          const d = parseLocalDate(s.date);
+          if (d >= wkStart && d <= wkEnd) {
+            weekLoggedHours += s.hours;
+            hasShiftsInWeek = true;
+          }
+        });
+
+        if (w < elapsedWeeksNewYear) {
+          projectedTotalNewYearHours += weekLoggedHours;
+        } else {
+          projectedTotalNewYearHours += hasShiftsInWeek ? weekLoggedHours : 24.0;
+        }
+      }
+
+      const hoursNeededNewYear = Math.max(0, 1248.0 - newYearBankedHours);
+      const requiredWeeklyPaceNewYear = remainingWeeksNewYear > 0 ? (hoursNeededNewYear / remainingWeeksNewYear) : 0;
+      const projectedYearEndAvgNewYear = projectedTotalNewYearHours / 52.0;
+      const projectedVariance = projectedYearEndAvgNewYear - 24.0;
+    
+      // Update Top Metrics Dashboard UI (4 Boxes)
+      document.getElementById('stat-actual-avg').textContent = actualWeeklyAvgNewYear.toFixed(2) + ' hrs';
+      document.getElementById('stat-required-pace').textContent = requiredWeeklyPaceNewYear.toFixed(2) + ' hrs';
+      document.getElementById('stat-new-year-total').textContent = `${newYearBankedHours.toFixed(2)}h (${hoursNeededNewYear.toFixed(2)}h left)`;
+      
+      const projAvgEl = document.getElementById('stat-projected-avg');
+      const projBadgeEl = document.getElementById('stat-projected-badge');
+      projAvgEl.textContent = projectedYearEndAvgNewYear.toFixed(2) + ' hrs';
+
+      if (projectedVariance >= 0) {
+        projBadgeEl.textContent = `+${projectedVariance.toFixed(2)} hrs vs Goal`;
+        projBadgeEl.className = 'status-badge success';
+        projAvgEl.style.color = '#166534';
       } else {
-        historyEl.innerHTML = shifts.map(s => `
-          <div class="row-item">
-            <span>${s.date}</span>
-            <span>
-              <span class="hours-badge">${Number(s.hours).toFixed(2)}h</span>
-              <button class="delete-btn" type="button" onclick="deleteShift('${s.date}')">Delete</button>
-            </span>
-          </div>
-        `).join("");
+        projBadgeEl.textContent = `${projectedVariance.toFixed(2)} hrs vs Goal`;
+        projBadgeEl.className = 'status-badge danger';
+        projAvgEl.style.color = '#991b1b';
       }
 
-      const start = parseLocalDate(BENEFIT_START);
-      const end = new Date(start);
-      end.setDate(end.getDate() + (TOTAL_WEEKS * 7) - 1);
-      document.getElementById("reviewPeriod").textContent =
-        `Review Period: ${formatShortDate(start)} to ${formatShortDate(end)}`;
+      // --- Locked-In Bottom Sections Update ---
+      const wk1Start = aggregatedWeeks[0]?.startDateObj || baseAnchor;
+      const wk53End = aggregatedWeeks[aggregatedWeeks.length - 1]?.endDateObj || baseAnchor;
+      document.getElementById('review-period-text').textContent = `Review Period: ${formatDateFull(wk1Start)} to ${formatDateFull(wk53End)}`;
 
-      const today = new Date();
-      today.setHours(0, 0, 0, 0);
+      document.getElementById('portal-total').textContent = totalActiveHours.toFixed(2);
+      document.getElementById('portal-avg').textContent = weeklyAvg.toFixed(2);
+      document.getElementById('portal-eligible').textContent = weeklyAvg >= 24.0 ? 'YES' : 'NO';
 
-      let total = 0;
-      const weekRows = [];
+      renderDailyHistory(validShifts);
+      renderPortalReport(aggregatedWeeks);
+    }
 
-      for (let w = 0; w < TOTAL_WEEKS; w++) {
-        const wStart = new Date(start);
-        wStart.setDate(wStart.getDate() + w * 7);
-        const wEnd = new Date(wStart);
-        wEnd.setDate(wEnd.getDate() + 6);
-
-        const wStartIso = formatIsoDate(wStart);
-        const wEndIso = formatIsoDate(wEnd);
-
-        const loggedSum = shifts
-          .filter(s => s.date >= wStartIso && s.date <= wEndIso)
-          .reduce((acc, s) => acc + Number(s.hours || 0), 0);
-
-        const isFuture = wStart > today;
-        const usesPlaceholder = isFuture && loggedSum === 0;
-        const weekHours = usesPlaceholder ? DEFAULT_FUTURE_WEEK_HOURS : loggedSum;
-
-        total += weekHours;
-
-        const weekDelta = weekHours - DEFAULT_FUTURE_WEEK_HOURS;
-        const weekDeltaText = usesPlaceholder ? "est" : formatDelta(weekDelta);
-        const weekDeltaCls = usesPlaceholder ? "delta-zero" : deltaClass(weekDelta);
-
-        weekRows.push(`
-          <div class="row-item ${usesPlaceholder ? "placeholder" : ""}">
-            <span>Wk ${w + 1}: ${formatShortDate(wStart)} - ${formatShortDate(wEnd)}</span>
-            <span>
-              <span class="hours-badge">${weekHours.toFixed(2)}h</span>
-              <span class="${weekDeltaCls}">(${weekDeltaText})</span>
-            </span>
-          </div>
-        `);
+    function renderDailyHistory(validShifts) {
+      const container = document.getElementById('daily-history-list');
+      if (!validShifts.length) {
+        container.innerHTML = '<div class="empty-state">No individual shifts within review period.</div>';
+        return;
       }
 
-      const avg = total / TOTAL_WEEKS;
-      document.getElementById("totalHours").textContent = total.toFixed(2);
-      document.getElementById("avgHours").textContent = avg.toFixed(2);
+      const sortedShifts = [...validShifts].sort((a, b) => parseLocalDate(b.date) - parseLocalDate(a.date));
 
-      const eligibleEl = document.getElementById("eligibleStatus");
-      const eligible = total >= TARGET_HOURS;
-      eligibleEl.textContent = eligible ? "YES" : "NO";
-      eligibleEl.style.color = eligible ? "#4ade80" : "#fbbf24";
+      let html = '';
+      sortedShifts.forEach(s => {
+        html += `
+          <div class="list-item">
+            <div class="col-main">
+              <span class="item-title">${s.date}</span>
+            </div>
+            <div class="col-hours">
+              <span class="item-hours-badge">${s.hours.toFixed(2)}h</span>
+            </div>
+            <button class="delete-btn" onclick="deleteShift('${s.date}')">Delete</button>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
 
-      document.getElementById("weekList").innerHTML = weekRows.join("");
+    function renderPortalReport(allWeeks) {
+      const container = document.getElementById('walmart-weeks-list');
+      if (!allWeeks.length) {
+        container.innerHTML = '<div class="empty-state">No weeks generated yet.</div>';
+        return;
+      }
+
+      const sortedForDisplay = [...allWeeks].sort((a, b) => b.seq - a.seq);
+
+      let html = '';
+      sortedForDisplay.forEach(w => {
+        const seqLabel = `WK${String(w.seq).padStart(2, '0')}`;
+        html += `
+          <div class="list-item">
+            <div class="col-seq">${seqLabel}</div>
+            <div class="col-main">
+              <span class="item-title">Walmart Wk # ${w.walmartWeekNum}</span>
+              <span class="item-subtitle">${w.dateRangeStr}</span>
+            </div>
+            <div class="col-hours">
+              <span class="item-hours-badge">${w.totalHours.toFixed(2)}h</span>
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
     }
 
     function syncToCloud() {
-      setStatus("Syncing...", "#d97706");
+      const statusEl = document.getElementById("cloud-sync-status");
+      if (statusEl) {
+        statusEl.textContent = "☁️ Syncing to Google Sheet...";
+        statusEl.style.color = "#d29922";
+      }
+
       const payload = JSON.stringify({
         [STORAGE_KEY]: JSON.stringify(shifts)
       });
@@ -513,27 +525,37 @@
         headers: { "Content-Type": "text/plain" },
         body: payload
       })
-        .then(() => {
-          const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-          setStatus(`Saved to Cloud (${time})`, "#16a34a");
-        })
-        .catch(() => {
-          setStatus("Sync failed", "#dc2626");
-        });
+      .then(() => {
+        if (statusEl) {
+          const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+          statusEl.textContent = `☁️ Saved to Cloud (${time})`;
+          statusEl.style.color = "#2ea44f";
+        }
+      })
+      .catch(() => {
+        if (statusEl) {
+          statusEl.textContent = "⚠️ Offline (Saved locally on phone)";
+          statusEl.style.color = "#cf222e";
+        }
+      });
     }
 
     function restoreFromCloud() {
       if (!confirm("Replace the hours on this device with the latest backup from your Google Sheet?")) return;
-      setStatus("Restoring...", "#d97706");
+      
+      const statusEl = document.getElementById("cloud-sync-status");
+      if (statusEl) statusEl.textContent = "☁️ Restoring from cloud...";
 
       fetch(GOOGLE_SHEET_URL)
-        .then(res => {
-          if (!res.ok) throw new Error("HTTP " + res.status);
-          return res.json();
+        .then(response => {
+          if (!response.ok) throw new Error("HTTP " + response.status);
+          return response.json();
         })
         .then(data => {
           if (!data || !data[STORAGE_KEY]) {
-            throw new Error("No backup shifts found");
+            alert("No backup data found in the Google Sheet yet.");
+            if (statusEl) statusEl.textContent = "⚠️ No backup found";
+            return;
           }
           const parsed = typeof data[STORAGE_KEY] === "string"
             ? JSON.parse(data[STORAGE_KEY])
@@ -543,22 +565,26 @@
             throw new Error("Invalid backup format");
           }
 
-          shifts = parsed.sort((a, b) => b.date.localeCompare(a.date));
-          persistLocal();
-          renderDashboard();
-          const time = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
-          setStatus(`Restored (${time})`, "#16a34a");
+          shifts = parsed;
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(shifts));
+          updateDashboard();
+
+          if (statusEl) {
+            const time = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+            statusEl.textContent = `☁️ Restored (${time})`;
+            statusEl.style.color = "#2ea44f";
+          }
         })
-        .catch(err => {
-          setStatus("Restore failed", "#dc2626");
-          alert("Restore failed: " + (err && err.message ? err.message : "unknown error"));
+        .catch(() => {
+          if (statusEl) {
+            statusEl.textContent = "⚠️ Restore failed";
+            statusEl.style.color = "#cf222e";
+          }
+          alert("Could not reach Google Sheets. Check your internet connection and try again.");
         });
     }
 
-    // Init
-    document.getElementById("shiftDate").value = formatIsoDate(new Date());
-    shifts = loadLocalShifts().sort((a, b) => b.date.localeCompare(a.date));
-    renderDashboard();
+    updateDashboard();
   </script>
 </body>
 </html>
